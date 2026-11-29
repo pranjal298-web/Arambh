@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "scripts": {
     "build": "npm run --prefix frontend build",
-    "install": "npm install && npm run -C backend install && npm run -C frontend install",
+    "install:all": "npm install && npm run -C backend install && npm run -C frontend install",
     "setup": "npm run setup:backend && npm run setup:frontend",
     "setup:backend": "cd backend && npm run db:seed",
     "setup:frontend": "cd frontend && npm run dev",

@@ -127,10 +127,10 @@ Arambh/
 From the project root:
 
 ```bash
-npm run install
+npm install
 ```
 
-*(This automatically installs root dependencies, `backend`, and `frontend` dependencies).*
+*(This automatically installs root dependencies and sets up the workspaces).*
 
 ### 2. Configure Environment Variables
 
@@ -218,7 +218,8 @@ Use any of the pre-seeded accounts to explore the platform:
 | Script | Command | Purpose |
 | :--- | :--- | :--- |
 | `npm run dev` | `concurrently ...` | Runs both backend and frontend servers simultaneously |
-| `npm run install` | `npm install ...` | Recursively installs dependencies for root, backend, frontend |
+| `npm install` | `npm install` | Installs dependencies across root and workspaces |
+| `npm run install:all` | `npm install ...` | Recursively installs dependencies for root, backend, frontend |
 | `npm run setup:backend`| `cd backend && npm run db:seed` | Seeds database with demo data |
 | `cd backend && npx prisma studio` | `prisma studio` | Opens visual database explorer in browser |
 | `cd frontend && npm run build` | `vite build` | Builds frontend for production |
