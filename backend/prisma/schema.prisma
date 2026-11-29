@@ -1,0 +1,301 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id                 String              @id @default(uuid())
+  email              String              @unique
+  password           String
+  name               String
+  role               String              @default("VETERAN") // VETERAN, EMPLOYER, ADMIN
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  veteranProfile     VeteranProfile?
+  employer           Employer?
+  jobApplications    JobApplication[]
+  mentorshipRequests MentorshipRequest[]
+  starStories        STARStory[]
+  interviewSessions  InterviewSession[]
+  roadmapTasks       RoadmapTask[]
+  quizResults        QuizResult[]
+  notifications      Notification[]
+}
+
+model VeteranProfile {
+  id                 String         @id @default(uuid())
+  userId             String         @unique
+  user               User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rank               String         @default("Major")
+  corps              String         @default("Corps of Signals")
+  yearsOfService     Int            @default(12)
+  bio                String?
+  linkedInHeadline   String?
+  targetRoles        String?        // Comma separated or JSON string
+  location           String         @default("Pune, Maharashtra")
+  phone              String?
+  linkedinAbout      String?
+  published          Boolean        @default(false)
+  approvedForPublish Boolean        @default(false)
+  avatar             String?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  skills             Skill[]
+  resumes            Resume[]
+  credentials        Credential[]
+  familyConsent      FamilyConsent?
+
+  @@index([published, approvedForPublish])
+}
+
+model Skill {
+  id                 String         @id @default(uuid())
+  veteranProfileId   String
+  veteranProfile     VeteranProfile @relation(fields: [veteranProfileId], references: [id], onDelete: Cascade)
+  name               String
+  category           String         // TECHNICAL, LEADERSHIP, OPERATIONAL, LOGISTICS, CRISIS_MANAGEMENT
+  militaryEquivalent String?
+  proficiency        Int            @default(85) // 0 - 100
+  radarScore         Int            @default(85) // Score for the radar chart
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@unique([veteranProfileId, name])
+}
+
+model Resume {
+  id                 String         @id @default(uuid())
+  veteranProfileId   String
+  veteranProfile     VeteranProfile @relation(fields: [veteranProfileId], references: [id], onDelete: Cascade)
+  title              String         @default("Civilian Executive Resume")
+  summary            String
+  experienceJson     String         // JSON string: array of experience objects
+  educationJson      String         // JSON string: array of education objects
+  skillsJson         String         // JSON string: array of skills
+  certificationsJson String?        // JSON string: array of certifications
+  isPublished        Boolean        @default(false)
+  userApproved       Boolean        @default(false)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+}
+
+model Credential {
+  id                 String         @id @default(uuid())
+  veteranProfileId   String
+  veteranProfile     VeteranProfile @relation(fields: [veteranProfileId], references: [id], onDelete: Cascade)
+  title              String
+  issuer             String
+  issueDate          String
+  expiryDate         String?
+  verificationStatus String         @default("SIMULATED_VERIFIED") // SIMULATED_VERIFIED, PENDING, UNVERIFIED
+  credentialCode     String
+  verificationUrl    String?
+  isSimulated        Boolean        @default(true)
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+}
+
+model Certification {
+  id                         String   @id @default(uuid())
+  name                       String
+  category                   String
+  standardCost               Float
+  estimatedSalaryIncreasePct Float
+  averageCompletionWeeks     Int
+  demandLevel                String   @default("HIGH") // HIGH, VERY_HIGH, MODERATE
+  createdAt                  DateTime @default(now())
+}
+
+model MentorshipRequest {
+  id             String   @id @default(uuid())
+  userId         String
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  mentorName     String
+  mentorRole     String
+  mentorIndustry String
+  message        String
+  status         String   @default("PENDING") // PENDING, ACCEPTED, COMPLETED
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+model FamilyConsent {
+  id                    String         @id @default(uuid())
+  veteranProfileId      String         @unique
+  veteranProfile        VeteranProfile @relation(fields: [veteranProfileId], references: [id], onDelete: Cascade)
+  shareHousingRelocation Boolean        @default(false)
+  shareJobProgress       Boolean        @default(false)
+  shareInterviewProgress Boolean        @default(false)
+  shareCareerTransition  Boolean        @default(false)
+  spouseEmail           String?
+  spouseName            String?
+  notes                 String?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+}
+
+model BuddyProfile {
+  id                String   @id @default(uuid())
+  name              String
+  previousBranch    String
+  civilianRole      String
+  city              String   // Pune, Bengaluru, Delhi NCR
+  bio               String
+  emailPlaceholder  String
+  avatarUrl         String?
+  interests         String
+  isSimulated       Boolean  @default(true)
+  createdAt         DateTime @default(now())
+}
+
+model Course {
+  id          String   @id @default(uuid())
+  title       String
+  provider    String
+  duration    String
+  category    String   // TECH, BUSINESS, REMOTE_WORK, SPOUSE_PROGRAM
+  isFree      Boolean  @default(true)
+  sponsoredBy String?
+  enrollUrl   String?
+  level       String   @default("Intermediate")
+  isSimulated Boolean  @default(true)
+  createdAt   DateTime @default(now())
+}
+
+model Employer {
+  id                String   @id @default(uuid())
+  userId            String   @unique
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName       String
+  industry          String
+  logoUrl           String?
+  website           String?
+  isVeteranFriendly Boolean  @default(true)
+  description       String
+  location          String
+  isDemo            Boolean  @default(true)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  jobs              Job[]
+}
+
+model Job {
+  id                    String           @id @default(uuid())
+  employerId            String
+  employer              Employer         @relation(fields: [employerId], references: [id], onDelete: Cascade)
+  title                 String
+  description           String
+  location              String
+  jobType               String           // FULL_TIME, APPRENTICESHIP, REMOTE, HYBRID
+  salaryRange           String
+  requiredSkills        String           // Comma separated or JSON string
+  militaryCorpsMapping  String           // e.g. "Signals, EME, ASC"
+  isVeteranFriendly     Boolean          @default(true)
+  status                String           @default("ACTIVE") // ACTIVE, PAUSED, CLOSED
+  openings              Int              @default(1)
+  isDemo                Boolean          @default(true)
+  createdAt             DateTime         @default(now())
+  updatedAt             DateTime         @updatedAt
+
+  applications          JobApplication[]
+}
+
+model JobApplication {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobId     String
+  job       Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  status    String   @default("APPLIED") // APPLIED, REVIEWING, INTERVIEW, OFFERED, REJECTED
+  coverNote String?
+  appliedAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, jobId])
+}
+
+model Mentor {
+  id              String   @id @default(uuid())
+  name            String
+  professionalRole String
+  expertise       String
+  industry        String
+  experienceYears Int
+  bio             String
+  city            String
+  avatarUrl       String?
+  isSimulated     Boolean  @default(true)
+  createdAt       DateTime @default(now())
+}
+
+model QuizResult {
+  id          String   @id @default(uuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  score       Int
+  correctCount Int
+  total       Int
+  answersJson String
+  createdAt   DateTime @default(now())
+}
+
+model InterviewSession {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  question      String
+  userAnswer    String
+  feedback      String
+  score         Int      @default(80)
+  toneAnalysis  String
+  improvedTone  String
+  createdAt     DateTime @default(now())
+}
+
+model STARStory {
+  id                     String   @id @default(uuid())
+  userId                 String
+  user                   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title                  String
+  situation              String
+  task                   String
+  action                 String
+  result                 String
+  civilianProjectSummary String
+  transferableSkills     String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+}
+
+model RoadmapTask {
+  id          String    @id @default(uuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  phase       String    // DAY_30, DAY_60, DAY_90
+  title       String
+  description String
+  category    String    // PROFILE, UPSKILLING, NETWORKING, APPLICATION
+  completed   Boolean   @default(false)
+  targetDate  String?
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  message   String
+  type      String   @default("INFO") // INFO, APPLICATION, CONSENT, SECURITY
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+}

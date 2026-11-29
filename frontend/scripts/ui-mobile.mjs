@@ -1,0 +1,17 @@
+import { chromium } from 'playwright-core';
+const browser = await chromium.launch({ executablePath: '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', headless: true });
+const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto('http://localhost:5173', { waitUntil: 'networkidle' });
+await page.screenshot({ path: '/tmp/arambh-shots/05-landing-mobile.png', fullPage: true });
+await page.getByRole('button', { name: /Load Sample Veteran Profile/i }).first().click();
+await page.waitForURL('**/app', { timeout: 15000 });
+await page.waitForTimeout(1600);
+await page.screenshot({ path: '/tmp/arambh-shots/06-dashboard-mobile.png', fullPage: true });
+await page.getByRole('button', { name: 'Open navigation' }).click();
+await page.waitForTimeout(400);
+await page.screenshot({ path: '/tmp/arambh-shots/07-mobile-menu.png' });
+console.log('ERRORS', JSON.stringify(errors));
+await browser.close();

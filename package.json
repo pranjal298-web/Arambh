@@ -1,0 +1,21 @@
+{
+  "name": "arambh",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "install": "npm install && npm run -C backend install && npm run -C frontend install",
+    "setup": "npm run setup:backend && npm run setup:frontend",
+    "setup:backend": "cd backend && npm run db:seed",
+    "setup:frontend": "cd frontend && npm run dev",
+    "dev": "concurrently \"npm run -C backend dev\" \"npm run -C frontend dev\""
+  },
+  "dependencies": {
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "workspaces": [
+    "frontend",
+    "backend"
+  ]
+}
