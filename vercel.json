@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "buildCommand": "npm run --prefix frontend build",
+  "buildCommand": "npm --prefix frontend run build",
   "outputDirectory": "frontend/dist",
   "rewrites": [
     {
